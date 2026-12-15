@@ -14,7 +14,7 @@ OntologyAgent는 규칙과 LLM으로 분류를 고르고, 클래스 상속과 �
 
 | 구분 | 위치 | 책임 |
 | --- | --- | --- |
-| 정의 | [ontology/ontology.yaml](../../src/ontoproduct/ontology/ontology.yaml) | 존재하는 클래스·속성·단위·범위 |
+| 정의 | [rdf/product_ontology.ttl](../../src/ontoproduct/ontology/rdf/product_ontology.ttl), [rdf/product_shapes.ttl](../../src/ontoproduct/ontology/rdf/product_shapes.ttl) | 존재하는 클래스·속성·단위·범위 (원본 RDF) |
 | 기존 service | [services/ontology_service.py](../../src/ontoproduct/services/ontology_service.py) | 부모/상속 속성/단위 변환 |
 | 기존 정규화 | [services/normalization_service.py](../../src/ontoproduct/services/normalization_service.py) | normalize_attributes, apply_overrides |
 | schema | [schemas/ontology.py](../../src/ontoproduct/schemas/ontology.py), [product.py](../../src/ontoproduct/schemas/product.py) | OntologyMapping, NormalizedProduct |
@@ -208,7 +208,7 @@ OntologyAgent는 규칙과 LLM으로 분류를 고르고, 클래스 상속과 �
 
 ## 5. 구현 순서
 
-1. ontology.yaml의 클래스 목록과 속성을 읽습니다. 문자열 이름은 정확히 일치해야 합니다.
+1. OntologyService의 클래스 목록과 속성을 읽습니다(원본은 TTL). 문자열 이름은 정확히 일치해야 합니다.
 2. manual_overrides에 수동 product_class가 있으면 먼저 유효한 클래스인지 확인하고 사용합니다.
 3. 수동 분류가 없으면 추출 후보와 속성을 보고 실제 분류를 선택합니다. 모델을 쓰면 허용 클래스 목록을 입력에 제공하고 응답을 검사합니다.
 4. “정격 출력”, “Rated Power”, “출력” 등의 항목을 rated_power로 연결합니다. 동의어 사전은 별도 service/data로 두어도 됩니다.

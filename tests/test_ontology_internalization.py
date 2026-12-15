@@ -35,6 +35,7 @@ STANDARD_NAMESPACES = (
     "http://www.w3.org/2002/07/owl#",
     "http://www.w3.org/2001/XMLSchema#",
     "http://www.w3.org/ns/shacl#",
+    "http://www.w3.org/2004/02/skos/core#",
     "http://purl.org/dc/terms/",
 )
 

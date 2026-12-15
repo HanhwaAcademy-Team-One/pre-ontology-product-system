@@ -1,7 +1,3 @@
-from pathlib import Path
-
-import yaml
-
 from ontoproduct.schemas.ontology import OntologyDefinition, PropertyDefinition
 from ontoproduct.services.mapping_service import UnitService
 from ontoproduct.services.product_ontology_service import ProductOntology
@@ -10,21 +6,13 @@ from ontoproduct.services.product_ontology_service import ProductOntology
 class OntologyService:
     def __init__(
         self,
-        path: str | Path | None = None,
         *,
         definition: dict | None = None,
         unit_service: UnitService | None = None,
         semantic_model: ProductOntology | None = None,
     ):
-        use_default = path is None and definition is None
-        if definition is None:
-            path = (
-                Path(path)
-                if path
-                else Path(__file__).parents[1] / "ontology" / "ontology.yaml"
-            )
-            definition = yaml.safe_load(path.read_text(encoding="utf-8"))
-        self.definition = OntologyDefinition.model_validate(definition)
+        """Without a definition the business contract is projected from the RDF model."""
+        use_default = definition is None
         self.unit_service = (
             unit_service
             if unit_service is not None
@@ -41,11 +29,16 @@ class OntologyService:
                     "Operational and semantic ontology must share the same unit catalog"
                 )
             projected = self.semantic_model.operational_definition()
-            if projected != self.definition:
+            if (
+                definition is not None
+                and OntologyDefinition.model_validate(definition) != projected
+            ):
                 raise ValueError(
-                    "ontology.yaml differs from the product semantic model projection"
+                    "Operational definition differs from the product semantic model projection"
                 )
             self.definition = projected
+        else:
+            self.definition = OntologyDefinition.model_validate(definition)
 
     def get_class(self, name: str):
         if name not in self.definition.classes:

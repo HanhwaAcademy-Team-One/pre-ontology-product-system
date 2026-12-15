@@ -1,186 +1,203 @@
+# OntoProduct registration profile: the hand-maintained source of field rules.
+# Each opfield: shape is one workflow JSON attribute. Its local name is the JSON key,
+# sh:name/sh:description describe it, sh:order fixes its display order, skos:altLabel
+# lists document aliases and op:acceptedUnit lists the units extraction may convert from.
+# A field is required (sh:minCount 1) or optional for the class shape that lists it,
+# and subclasses inherit it through rdfs:subClassOf in product_ontology.ttl.
+
 @prefix op: <urn:ontoproduct:ontology:> .
+@prefix opfield: <urn:ontoproduct:ontology:field/> .
 @prefix opqk: <urn:ontoproduct:ontology:quantitykind/> .
+@prefix opsh: <urn:ontoproduct:ontology:shacl/> .
 @prefix opunit: <urn:ontoproduct:ontology:unit/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-op:BLDCMotorShape a sh:NodeShape ;
-    sh:property [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "rated_speed" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:hasValue opunit:rpm ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ],
-                        [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opqk:rotational_frequency ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:ratedSpeed ],
-        [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "rated_voltage" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:hasValue opunit:V ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ],
-                        [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opqk:electric_potential ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:ratedVoltage ],
-        [ sh:class op:Manufacturer ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "manufacturer" ;
-            sh:node op:ManufacturerShape ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:hasManufacturer ],
-        [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:name "weight" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opqk:mass ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ],
-                        [ sh:hasValue opunit:kg ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:mass ],
-        [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "rated_power" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opqk:power ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ],
-                        [ sh:hasValue opunit:W ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:ratedPower ] ;
-    sh:targetClass op:BLDCMotorModel .
+op: sh:declare [ sh:prefix "op" ; sh:namespace "urn:ontoproduct:ontology:"^^xsd:anyURI ] .
 
-op:BearingShape a sh:NodeShape ;
-    sh:property [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "inner_diameter" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:hasValue opunit:mm ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ],
-                        [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opqk:length ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:innerDiameter ],
-        [ sh:class op:QuantityValue ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "outer_diameter" ;
-            sh:node [ a sh:NodeShape ;
-                    sh:property [ sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:minInclusive 0e+00 ;
-                            sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
-                            sh:path op:numericValue ;
-                            sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ],
-                        [ sh:hasValue opunit:mm ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasUnit ],
-                        [ sh:hasValue opqk:length ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:path op:hasQuantityKind ] ] ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:outerDiameter ] ;
-    sh:sparql [ sh:message "inner_diameter must be less than outer_diameter" ;
-            sh:select "SELECT $this WHERE { $this <urn:ontoproduct:ontology:innerDiameter>/<urn:ontoproduct:ontology:numericValue> ?left ; <urn:ontoproduct:ontology:outerDiameter>/<urn:ontoproduct:ontology:numericValue> ?right . FILTER (?left >= ?right) }" ] ;
-    sh:targetClass op:BearingModel .
+# ---------------------------------------------------------------------------
+# Shared shapes
+# ---------------------------------------------------------------------------
 
-op:ElectricalPartShape a sh:NodeShape ;
-    sh:targetClass op:ElectricalPartModel .
+# Catalog models and physical items cannot be the same RDF individual.
+op:ProductModelShape a sh:NodeShape ;
+    sh:targetClass op:ProductModel ;
+    sh:not [ sh:class op:ManufacturedItem ] .
 
 op:ManufacturedItemShape a sh:NodeShape ;
-    sh:property [ sh:class op:ProductModel ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:path op:hasMakeAndModel ] ;
-    sh:targetClass op:ManufacturedItem .
-
-op:MechanicalPartShape a sh:NodeShape ;
-    sh:targetClass op:MechanicalPartModel .
-
-op:MotorShape a sh:NodeShape ;
-    sh:property [ sh:class op:Manufacturer ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "manufacturer" ;
-            sh:node op:ManufacturerShape ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:path op:hasManufacturer ] ;
-    sh:targetClass op:MotorModel .
-
-op:ProductModelShape a sh:NodeShape ;
-    sh:not [ sh:class op:ManufacturedItem ] ;
-    sh:targetClass op:ProductModel .
-
-op:ProductShape a sh:NodeShape ;
-    sh:targetClass op:CatalogProductModel .
+    sh:targetClass op:ManufacturedItem ;
+    sh:property [ sh:path op:hasMakeAndModel ; sh:class op:ProductModel ; sh:minCount 1 ; sh:maxCount 1 ] .
 
 op:ManufacturerShape a sh:NodeShape ;
-    sh:property [ sh:datatype xsd:string ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:path rdfs:label ;
-            sh:pattern "\\S" ] ;
-    sh:targetClass op:Manufacturer .
+    sh:targetClass op:Manufacturer ;
+    sh:property [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1 ] .
 
+# Exactly one finite number, written as a plain decimal or exponent literal.
+op:NumericValueShape a sh:NodeShape ;
+    sh:property [ sh:path op:numericValue ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:decimal ] [ sh:datatype xsd:double ] [ sh:datatype xsd:float ] ) ;
+        sh:pattern "^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?$" ] .
+
+# opsh:lessThan on a quantity field: its numeric value must be below the value of the
+# named predicate on the same product. (pyshacl needs a '/' in parameter IRIs, hence opsh:.)
+op:LessThanConstraintComponent a sh:ConstraintComponent ;
+    rdfs:label "Numeric less-than comparison" ;
+    sh:parameter [ sh:path opsh:lessThan ; sh:nodeKind sh:IRI ] ;
+    sh:propertyValidator [ a sh:SPARQLSelectValidator ;
+        sh:message "Value must be less than {$lessThan}" ;
+        sh:prefixes op: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this $PATH ?value .
+                ?value op:numericValue ?left .
+                $this $lessThan ?other .
+                ?other op:numericValue ?right .
+                FILTER (?left >= ?right)
+            }""" ] .
+
+# ---------------------------------------------------------------------------
+# Class shapes: which fields each product class registers.
+# ---------------------------------------------------------------------------
+
+op:MotorShape a sh:NodeShape ;
+    sh:targetClass op:MotorModel ;
+    sh:property opfield:manufacturer .
+
+op:BLDCMotorShape a sh:NodeShape ;
+    sh:targetClass op:BLDCMotorModel ;
+    sh:property opfield:rated_voltage, opfield:rated_power, opfield:rated_speed, opfield:weight .
+
+op:BearingShape a sh:NodeShape ;
+    sh:targetClass op:BearingModel ;
+    sh:property opfield:inner_diameter, opfield:outer_diameter .
+
+# ---------------------------------------------------------------------------
+# Fields. For a quantity field the nested node checks the canonical unit and quantity
+# kind; both must equal op:canonicalUnit and op:quantityKind of the predicate.
+# ---------------------------------------------------------------------------
+
+opfield:manufacturer a sh:PropertyShape ;
+    sh:name "Manufacturer" ;
+    sh:description "Legacy name string projected into a scoped Manufacturer entity, with no global identity assertion." ;
+    sh:order 1 ;
+    skos:altLabel "Manufacturer", "제조사"@ko, "제조업체"@ko ;
+    sh:path op:hasManufacturer ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:Manufacturer ;
+    sh:node op:ManufacturerShape .
+
+opfield:rated_voltage a sh:PropertyShape ;
+    sh:name "Rated voltage" ;
+    sh:description "Manufacturer-specified operating voltage for the model, expressed as a quantity value." ;
+    sh:order 2 ;
+    skos:altLabel "Rated Voltage", "정격 전압"@ko, "정격전압"@ko ;
+    op:acceptedUnit opunit:V ;
+    sh:path op:ratedVoltage ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:V ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:electric_potential ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] .
+
+opfield:rated_power a sh:PropertyShape ;
+    sh:name "Rated power" ;
+    sh:description "Rated power specified in the source. Input versus shaft output power is not inferred without explicit evidence." ;
+    sh:order 3 ;
+    skos:altLabel "Rated Power", "정격 출력"@ko, "정격출력"@ko ;
+    op:acceptedUnit opunit:W, opunit:kW ;
+    sh:path op:ratedPower ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:W ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:power ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] .
+
+opfield:rated_speed a sh:PropertyShape ;
+    sh:name "Rated shaft speed" ;
+    sh:description "Manufacturer-specified shaft revolutions per time, modeled as rotational frequency and kept in rpm locally." ;
+    sh:order 4 ;
+    skos:altLabel "Rated Speed", "정격 속도"@ko, "정격속도"@ko, "정격 회전수"@ko ;
+    op:acceptedUnit opunit:rpm ;
+    sh:path op:ratedSpeed ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:rpm ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:rotational_frequency ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] .
+
+# Optional: no sh:minCount.
+opfield:weight a sh:PropertyShape ;
+    sh:name "Product mass" ;
+    sh:description "The legacy weight field means mass in kg, not gravitational force or weight in newtons." ;
+    sh:order 5 ;
+    skos:altLabel "Weight", "Mass", "무게"@ko, "질량"@ko ;
+    op:acceptedUnit opunit:g, opunit:kg ;
+    sh:path op:mass ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:kg ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:mass ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] .
+
+opfield:inner_diameter a sh:PropertyShape ;
+    sh:name "Bearing inner diameter" ;
+    sh:description "Nominal diameter of the bearing bore." ;
+    sh:order 6 ;
+    skos:altLabel "Inner Diameter", "Bore Diameter", "내경"@ko ;
+    op:acceptedUnit opunit:mm ;
+    sh:path op:innerDiameter ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:mm ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:length ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] ;
+    opsh:lessThan op:outerDiameter .
+
+opfield:outer_diameter a sh:PropertyShape ;
+    sh:name "Bearing outer diameter" ;
+    sh:description "Nominal outside diameter, required to exceed the inner diameter for this registration profile." ;
+    sh:order 7 ;
+    skos:altLabel "Outer Diameter", "외경"@ko ;
+    op:acceptedUnit opunit:mm ;
+    sh:path op:outerDiameter ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:class op:QuantityValue ;
+    sh:node op:NumericValueShape, [
+        sh:property [ sh:path op:hasUnit ; sh:hasValue opunit:mm ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:hasQuantityKind ; sh:hasValue opqk:length ; sh:minCount 1 ; sh:maxCount 1 ],
+            [ sh:path op:numericValue ; sh:minInclusive 0.0e0 ] ] .
+
+# ---------------------------------------------------------------------------
+# Evidence-based classification. A rule matches when every op:allOf field is present,
+# no op:noneOf field is present and at least op:minimumMatches op:anyOf fields are
+# present. op:candidateRefinement lets a matching rule accept a more specific
+# candidate class, such as BLDCMotor for the Motor rule.
+# ---------------------------------------------------------------------------
+
+op:BearingClassificationRule a op:ClassificationRule ;
+    op:classifiesAs op:BearingModel ;
+    op:allOf opfield:inner_diameter, opfield:outer_diameter ;
+    op:noneOf opfield:rated_voltage, opfield:rated_power, opfield:rated_speed .
+
+op:MotorClassificationRule a op:ClassificationRule ;
+    op:classifiesAs op:MotorModel ;
+    op:allOf opfield:manufacturer ;
+    op:anyOf opfield:rated_voltage, opfield:rated_power, opfield:rated_speed ;
+    op:minimumMatches 2 ;
+    op:noneOf opfield:inner_diameter, opfield:outer_diameter ;
+    op:candidateRefinement [ op:candidateClass op:BLDCMotorModel ; op:refinedClass op:BLDCMotorModel ] .

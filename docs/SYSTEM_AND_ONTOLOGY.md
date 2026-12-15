@@ -2,7 +2,7 @@
 
 이 시스템의 목표는 제조 제품 문서에서 정보를 얻고, 제품 분류에 맞는 공통 속성·단위로 정리한 뒤, 검증과 사람의 승인을 거쳐 제품 DB에 등록하는 것입니다.
 
-온톨로지는 이 과정에서 **“이 제품은 어떤 종류이고, 어떤 속성이 필요하며, 어떤 단위와 값으로 저장해야 하는가”를 정의하는 공통 기준**입니다. 업무 속성 기준은 [ontology.yaml](../src/ontoproduct/ontology/ontology.yaml)에 있으며, 기본 OntologyService는 [product_model.yaml](../src/ontoproduct/ontology/product_model.yaml)의 의미 모델 투영과 일치하는지 검사합니다. 자체 제품 모델·RDF/OWL·SHACL 정의와 확장 방법은 [제품 온톨로지 매뉴얼](team/03_PRODUCT_ONTOLOGY.md)에 있습니다.
+온톨로지는 이 과정에서 **“이 제품은 어떤 종류이고, 어떤 속성이 필요하며, 어떤 단위와 값으로 저장해야 하는가”를 정의하는 공통 기준**입니다. 원본은 RDF입니다. 개념은 [product_ontology.ttl](../src/ontoproduct/ontology/rdf/product_ontology.ttl), 업무 필드·필수 여부·동의어·분류 규칙은 [product_shapes.ttl](../src/ontoproduct/ontology/rdf/product_shapes.ttl)에 있으며, 기본 OntologyService는 rdflib로 두 파일을 읽어 업무 속성 기준을 만듭니다. 자체 제품 모델·RDF/OWL·SHACL 정의와 확장 방법은 [제품 온톨로지 매뉴얼](team/03_PRODUCT_ONTOLOGY.md)에 있습니다.
 
 Mock 모드는 없습니다. Parser·Extraction·Ontology·Validation·Duplicate·Reviewer·Registration 7개 Agent가 모두 실제 구현으로 동작합니다. Extraction과 Ontology의 분류 판단은 OpenAI 모델을 사용하고, 온톨로지 정의 읽기, 상속 속성 계산, 단위 변환, 규칙 검증, 검토 판단, 수동 수정, SQLite 중복 조회·저장은 Python 규칙 코드로 동작합니다. 실행은 [Quick start](QUICK_START.md), 설정과 연결은 [통합 가이드](team/08_INTEGRATION.md)를 참고하세요.
 
@@ -33,7 +33,7 @@ BLDCMotor에 최종 적용되는 정의는 다음과 같습니다.
 
 number는 숫자여야 한다는 뜻입니다. 예를 들어 전압은 `value: 24, unit: "V"`로 표현합니다. `value: "24 V"`는 이 정의의 숫자 타입에 맞지 않습니다. minimum=0.0은 음수를 금지하며, 0은 허용합니다. 현재 이 속성들에는 maximum이 정의되어 있지 않습니다.
 
-Pydantic schema와 온톨로지는 역할이 다릅니다. [product schema](../src/ontoproduct/schemas/product.py)는 제품·속성 dictionary의 공통 구조를 검사합니다. 온톨로지는 그 구조 안에서 BLDCMotor에 필요한 항목과 속성별 규칙을 정합니다. [ontology schema](../src/ontoproduct/schemas/ontology.py)는 YAML 정의 자체의 자료형, 알 수 없는 부모 분류, 상속 순환, 잘못된 단위·범위 정의를 검사합니다.
+Pydantic schema와 온톨로지는 역할이 다릅니다. [product schema](../src/ontoproduct/schemas/product.py)는 제품·속성 dictionary의 공통 구조를 검사합니다. 온톨로지는 그 구조 안에서 BLDCMotor에 필요한 항목과 속성별 규칙을 정합니다. [ontology schema](../src/ontoproduct/schemas/ontology.py)는 TTL에서 읽은 정의의 자료형, 알 수 없는 부모 분류, 상속 순환, 잘못된 단위·범위 정의를 검사합니다.
 
 **2. 시스템 전체는 어떤 순서로 움직이나요?**
 
@@ -121,9 +121,9 @@ Ontology 단계가 만드는 결과는 두 가지입니다.
 
 사람의 승인은 “등록을 진행해도 된다”는 명시적인 요청입니다. Graph는 승인 시 validation.valid, Reviewer의 can_register, 미해결 실행 오류를 확인합니다. 승인 전에는 이 작업의 제품을 저장하지 않습니다.
 
-[RegistrationService.register](../src/ontoproduct/services/registration_service.py)는 승인 여부와 제품 구조를 검사한 뒤 **OntologyService에서 해당 분류의 속성 정의를 다시 읽어 제품을 검증합니다.** 앞 단계의 매핑 결과가 잘못되었더라도 현재 YAML 기준으로 검증 실패하면 저장하지 않습니다.
+[RegistrationService.register](../src/ontoproduct/services/registration_service.py)는 승인 여부와 제품 구조를 검사한 뒤 **OntologyService에서 해당 분류의 속성 정의를 다시 읽어 제품을 검증합니다.** 앞 단계의 매핑 결과가 잘못되었더라도 현재 온톨로지 기준으로 검증 실패하면 저장하지 않습니다.
 
-이 정의는 OntologyService를 생성할 때 YAML에서 읽어 메모리에 보관합니다. 등록 때 YAML 파일을 매번 새로 읽는 것은 아닙니다. YAML을 수정했다면 개발 서버를 재시작하거나 Runtime을 새로 생성해 바뀐 정의를 적용해야 합니다.
+이 정의는 TTL 파일을 처음 읽을 때 메모리에 보관합니다. 등록 때 TTL 파일을 매번 새로 읽는 것은 아닙니다. TTL을 수정했다면 개발 서버를 재시작해 바뀐 정의를 적용해야 합니다.
 
 통과한 제품은 SQLite 제품 DB에 product_class와 attributes를 포함하여 저장하고 JSON으로 Export합니다. 같은 case_id의 반복 등록은 기존 제품을 재사용합니다. DB 저장 후 Export가 실패하면 오류 재시도로 기존 제품의 JSON을 복구합니다.
 

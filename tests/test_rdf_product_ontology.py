@@ -225,8 +225,8 @@ def test_tampered_quantity_kind_and_model_item_conflation_fail(
     assert not service.validate_graph(graph)["valid"]
 
 
-def test_stored_artifacts_match_executable_model_and_roundtrip(
-    tmp_path, rdf_service, semantic_products
+def test_services_use_stored_ttl_source_and_product_graphs_roundtrip(
+    rdf_service, semantic_products
 ):
     directory = Path(__file__).parents[1] / "src" / "ontoproduct" / "ontology" / "rdf"
     assert isomorphic(
@@ -235,11 +235,6 @@ def test_stored_artifacts_match_executable_model_and_roundtrip(
     )
     assert isomorphic(
         Graph().parse(directory / "product_shapes.ttl", format="turtle"),
-        rdf_service.shapes_graph(),
-    )
-    rdf_service.write_artifacts(tmp_path)
-    assert isomorphic(
-        Graph().parse(tmp_path / "product_shapes.ttl", format="turtle"),
         rdf_service.shapes_graph(),
     )
     graph = rdf_service.product_graph(semantic_products["bearing"], record_id="bearing")
