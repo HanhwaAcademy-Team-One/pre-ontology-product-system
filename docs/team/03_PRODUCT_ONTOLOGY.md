@@ -4,19 +4,21 @@
 
 프로젝트가 직접 정의하고 관리하는 자체 제품 온톨로지다. 제품 모델, 물리 제조물, 제조사 개체를 구분하고 제품군별 속성 의미·관계·수치·단위·등록 제약을 정의한다. 범위는 현재 업무 제품군 Motor·BLDCMotor·Bearing이며 산업 전체를 모델링한 결과는 아니다.
 
-**내재화(2026-10-07, 모델 버전 3.0.0).** 이전 버전은 IOF·GoodRelations·QUDT의 외부 URI를 상위 개념·관계·물리량·단위로 직접 연결했다. 지금은 필요한 개념만 `urn:ontoproduct:ontology:`(아래 `op:`) 아래 자체 정의로 가져왔고, 운영 온톨로지·제품 RDF·SHACL·Agent context에는 외부 업무 URI가 없다. 외부 자료는 설계 참고이며, 대응 관계는 [외부 개념 대응표](03_EXTERNAL_CONCORDANCE.md), 라이선스는 [제3자 고지](../THIRD_PARTY_NOTICES.md)에 있다. 외부 표준 vocabulary 중 유지한 것은 RDF, RDFS, OWL, XSD, SHACL, Dublin Core Terms(`dcterms:`)뿐이다.
+**내재화(2026-10-07, 모델 버전 3.0.0).** 이전 버전은 IOF·GoodRelations·QUDT의 외부 URI를 상위 개념·관계·물리량·단위로 직접 연결했다. 지금은 필요한 개념만 `urn:ontoproduct:ontology:`(아래 `op:`) 아래 자체 정의로 가져왔고, 운영 온톨로지·제품 RDF·SHACL·Agent context에는 외부 업무 URI가 없다. 외부 자료는 설계 참고이며, 대응 관계는 [외부 개념 대응표](03_EXTERNAL_CONCORDANCE.md), 라이선스는 [제3자 고지](../THIRD_PARTY_NOTICES.md)에 있다. 외부 표준 vocabulary 중 유지한 것은 RDF, RDFS, OWL, XSD, SHACL, SKOS(`skos:altLabel` 동의어), Dublin Core Terms(`dcterms:`)뿐이다.
 
 ## 정의 파일과 단일 원본
 
+온톨로지의 원본은 사람이 직접 고치는 Turtle 파일 두 개다. YAML 정의 파일은 없고, 생성 단계도 없다.
+
 | 파일 | 단일 원본으로 관리하는 내용 |
 | --- | --- |
-| [product_model.yaml](../../src/ontoproduct/ontology/product_model.yaml) | 출처 기록(`sources`), 측정 구조(`measurement`), 개체 클래스·상위 개념(`entity_classes`), 관계, 제품군 프로필, 속성, 분류 규칙, 교차 속성 제약 |
-| [unit_mappings.yaml](../../src/ontoproduct/ontology/unit_mappings.yaml) | 단위(기호·이름·물리량·표준 단위 배율), 속성별 물리량, 물리량 종류(이름·설명·SI 차원) |
-| [ontology.yaml](../../src/ontoproduct/ontology/ontology.yaml) | 기존 JSON 계약용 호환 투영. product_model.yaml과 다르면 로드 오류 |
-| [property_aliases.yaml](../../src/ontoproduct/ontology/property_aliases.yaml) | 속성 동의어 |
-| `ontology/rdf/*.ttl` | 위 정의에서 **생성한** 결과물. 직접 고치지 않는다 |
+| [product_ontology.ttl](../../src/ontoproduct/ontology/rdf/product_ontology.ttl) | **개념.** 출처 기록(`op:SourceRecord`), 측정 구조(QuantityValue 등), 단위(기호·이름·물리량·표준 단위 배율), 물리량 종류(이름·설명·SI 차원 지수 `op:siMass` 등), 개체 클래스·상위 개념, 관계, 제품군별 모델/물리 제품 클래스(`op:applicationClass`), 수치 속성의 의미(`op:quantityKind`, `op:canonicalUnit`) |
+| [product_shapes.ttl](../../src/ontoproduct/ontology/rdf/product_shapes.ttl) | **등록 프로필.** 업무 필드(`opfield:<키>`: 이름·설명·표시 순서 `sh:order`·동의어 `skos:altLabel`·허용 단위 `op:acceptedUnit`), 클래스별 필드와 필수 여부(`sh:minCount 1`), 값 범위, 표준 단위·물리량 검사, 교차 비교(`opsh:lessThan`), 분류 규칙(`op:ClassificationRule`) |
+| `example_motor.ttl`, `example_bearing.ttl` | fixture 제품을 RDF로 바꾼 **생성** 결과물. 빌드 스크립트가 다시 쓴다 |
 
-기본 OntologyService는 product_model.yaml로 업무 정의를 만들고 ontology.yaml과 비교한다. 업무 정규화와 RDF 변환은 같은 UnitService를 쓴다. 임의로 주입한 별도 ontology는 기존 방식으로 작동하며, RDF를 쓰려면 그 정의와 일치하는 의미 모델도 주입해야 한다.
+앱은 [ontology_source.py](../../src/ontoproduct/services/ontology_source.py)가 rdflib로 두 파일을 읽어 기존 Python 객체(ProductSemanticDefinition·UnitCatalog·동의어)로 바꾼다. 파일은 디렉터리별로 한 번만 읽어 프로세스 안에 보관하므로, TTL을 고친 뒤에는 앱을 다시 시작한다. 기본 OntologyService의 업무 정의(`OntologyDefinition`)는 이 모델에서 투영한다. 업무 정규화와 RDF 변환은 같은 UnitService를 쓴다. 임의로 주입한 별도 ontology(`definition=`)는 Python 규칙만 쓰며 RDF 그래프가 없다.
+
+표준 단위와 물리량 종류는 OWL(`op:canonicalUnit`, `op:quantityKind`: 의미)과 SHACL(`sh:hasValue`: 검사) 양쪽에 적는다. 두 값이 다르면 로더가 시작할 때 오류를 낸다. 필수 여부는 필드를 나열한 클래스 shape에 속하며, 하위 클래스는 `rdfs:subClassOf` 추론으로 상위 클래스의 필드를 물려받는다. 하위 클래스에서 필수를 선택으로 완화할 수는 없다.
 
 로드할 때 다음을 검사한다: 알 수 없는 상위 클래스·순환 상속(다중 상속 포함), 알 수 없는 출처 식별자, 중복되거나 안전하지 않은 이름, 관계의 domain/range, 속성의 물리량·단위 일치, 사용 중인 단위·물리량의 이름·설명 누락, 그리고 정의 데이터 안의 외부 URL(`://`).
 
@@ -28,8 +30,10 @@
 | 물리량 종류 | `op:quantitykind/<key>` | `opqk:power` |
 | 단위 | `op:unit/<기호>` | `opunit:kW` |
 | 출처 | `op:source/<출처>-<버전>` | `opsrc:qudt-3.5.2` |
+| 업무 필드(SHACL) | `op:field/<JSON 키>` | `opfield:rated_power` |
+| SHACL 매개변수 | `op:shacl/<이름>` | `opsh:lessThan` |
 
-Turtle의 `opqk:`, `opunit:`, `opsrc:`는 모두 `urn:ontoproduct:ontology:` 아래 하위 namespace다.
+Turtle의 `opqk:`, `opunit:`, `opsrc:`, `opfield:`, `opsh:`는 모두 `urn:ontoproduct:ontology:` 아래 하위 namespace다.
 
 ## 개념과 관계
 
@@ -71,7 +75,7 @@ classDiagram
 | inner_diameter | 베어링 내경 | length | mm | Bearing 필수, 0 이상 |
 | outer_diameter | 베어링 외경 | length | mm | Bearing 필수, 0 이상; 내경보다 큼 |
 
-`rated_power`를 입력 전력 또는 축 출력 중 하나로 임의 확정하지 않는다. weight를 힘(N)으로 해석하지 않는다. rpm은 회전 빈도이며 rad/s 값으로 바꾸지 않는다. 물리량의 SI 차원과 단위 배율은 unit_mappings.yaml에서 관리하고 RDF에도 기록한다. 변환은 UnitService가 수행하며 RDF의 배율은 설명용이다.
+`rated_power`를 입력 전력 또는 축 출력 중 하나로 임의 확정하지 않는다. weight를 힘(N)으로 해석하지 않는다. rpm은 회전 빈도이며 rad/s 값으로 바꾸지 않는다. 물리량의 SI 차원과 단위 배율은 product_ontology.ttl에서 관리한다. 변환은 UnitService가 그 배율로 수행한다.
 
 수치 필드는 RDF의 `op:QuantityValue` 노드로 만든다. 0.6 kW는 아래처럼 변환되며 원문 값·근거는 별도 evidence 노드에 남는다.
 
@@ -106,20 +110,20 @@ OWL은 계층·domain/range·값 타입·모델과 물리 제품 구분을 표�
 
 | 확장 | 수정할 곳 |
 | --- | --- |
-| 새 제품군(예: StepperMotor) | product_model.yaml `classes`에 프로필(parent, model_class, item_class, required, optional) 추가 → ontology.yaml 투영을 같은 내용으로 갱신 → 필요하면 `classification_rules`에 규칙 추가 |
-| 기존 물리량의 새 속성(예: 축 지름) | product_model.yaml `properties`에 kind=quantity, predicate, domain, quantity, definition 추가 → unit_mappings.yaml `property_quantities`에 연결 → 프로필의 required/optional에 추가 |
-| 기존 물리량의 새 단위(예: mW) | unit_mappings.yaml `units`에 quantity·canonical·multiplier·label·sources 추가 → 속성 definition의 `units`에 허용 단위로 추가 |
-| 새 물리량 종류(예: 토크) | unit_mappings.yaml `quantity_definitions`에 label·description·dimension·sources와 표준 단위 추가 |
-| 새 개체 상위 개념 | product_model.yaml `entity_classes`에 label·description·parents·sources 추가 |
-| 새 출처 | product_model.yaml `sources`에 `<출처>-<버전>` 키로 제목·버전·라이선스·귀속·사용 범위 추가. URL은 [제3자 고지](../THIRD_PARTY_NOTICES.md)와 [대응표](03_EXTERNAL_CONCORDANCE.md)에만 기록 |
+| 새 제품군(예: StepperMotor) | product_ontology.ttl에 모델 클래스(`op:StepperMotorModel`, 상위 모델 클래스의 `rdfs:subClassOf`)와 물리 제품 클래스(`op:StepperMotorItem`)를 같은 `op:applicationClass "StepperMotor"`로 추가 → 고유 필드가 있으면 product_shapes.ttl에 `sh:targetClass op:StepperMotorModel` 클래스 shape 추가 → 필요하면 분류 규칙 추가 |
+| 기존 물리량의 새 속성(예: 축 지름) | product_ontology.ttl에 predicate(`rdfs:domain`, `rdfs:range op:QuantityValue`, `op:quantityKind`, `op:canonicalUnit`) 추가 → product_shapes.ttl에 `opfield:<키>` 필드(이름·설명·`sh:order`·동의어·허용 단위·같은 단위/물리량 검사·범위) 추가 → 클래스 shape의 `sh:property`에 나열 |
+| 기존 물리량의 새 단위(예: mW) | product_ontology.ttl에 `opunit:mW`(symbol·label·물리량·표준 단위·배율·출처) 추가 → 필드의 `op:acceptedUnit`에 추가 |
+| 새 물리량 종류(예: 토크) | product_ontology.ttl에 `opqk:<키>`(label·comment·SI 차원 지수·출처)와 표준 단위 추가 |
+| 새 개체 상위 개념 | product_ontology.ttl에 `owl:Class`(label·comment·`rdfs:subClassOf`·출처) 추가 |
+| 새 출처 | product_ontology.ttl에 `opsrc:<출처>-<버전> a op:SourceRecord`로 제목·버전·라이선스·귀속·사용 범위 추가. URL은 [제3자 고지](../THIRD_PARTY_NOTICES.md)와 [대응표](03_EXTERNAL_CONCORDANCE.md)에만 기록 |
 
-수정 후 `uv run python scripts/build_product_ontology.py`로 TTL을 다시 만들고 테스트를 실행한다.
+수정 후 `uv run python scripts/build_product_ontology.py`로 fixture가 SHACL을 통과하는지 확인하고 테스트를 실행한다. TTL 자체는 생성하지 않는다.
 
 ### 코드 변경이 필요한 경우
 
 - 수치·제조사 이외의 속성 종류(예: 여러 값, 범위값, 범주형 코드 목록). `SemanticProperty.kind`는 `entity`·`quantity` 두 가지이고 RDF 변환도 둘만 처리한다.
 - 제조사 이외의 개체 관계 속성(예: 공급사). 현재 entity 속성은 range가 Manufacturer인 관계만 허용한다.
-- `less_than` 이외의 교차 속성 비교. 비교 연산자는 SHACL SPARQL 생성 코드에 있다.
+- `less_than` 이외의 교차 속성 비교. 비교는 product_shapes.ttl의 `op:LessThanConstraintComponent` 하나뿐이며 로더와 검증 매핑도 이것만 안다.
 - 배율이 아닌 변환(예: 섭씨↔화씨처럼 오프셋이 있는 단위). UnitService는 곱셈 배율만 지원한다.
 - 기존 ProductAttribute·NormalizedProduct·Agent 입출력 계약 변경.
 
@@ -127,13 +131,14 @@ OWL은 계층·domain/range·값 타입·모델과 물리 제품 구분을 표�
 
 - `ProductOntology`: 의미 모델 검증, 업무 정의 생성, 데이터 기반 분류, LLM에 전달할 의미 context 생성. context에는 내부 개념·관계·측정 구조·물리량·단위·출처(제목·버전·라이선스)만 들어가며 URI가 없다.
 - ExtractionAgent·OntologyAgent: 위 context를 전달한다. OntologyAgent 프롬프트는 3.0.0이다. 실제 모델 통신은 기존 주입 Protocol이다.
-- `RdfOntologyService`: 모델 RDF 변환, ontology/shapes 생성, SHACL 실행. 업무 schema와 Graph 출력 키를 바꾸지 않는다.
+- `ontology_source.load_source()`: TTL 두 파일을 rdflib로 읽어 의미 모델·단위 카탈로그·동의어 사전을 만든다.
+- `RdfOntologyService`: 제품 RDF 변환과 SHACL 실행. ontology/shapes 그래프는 읽어 둔 TTL의 사본을 돌려준다. 업무 schema와 Graph 출력 키를 바꾸지 않는다.
 - `OntologyService.to_rdf(product, record_id=...)`, `OntologyService.validate_semantics(product)`: 같은 의미 모델·단위 서비스를 사용한 RDF 변환과 SHACL 결과 `{valid, issues, report}`.
 
-산출물은 [RDF 디렉터리](../../src/ontoproduct/ontology/rdf)에 있다.
+파일은 [RDF 디렉터리](../../src/ontoproduct/ontology/rdf)에 있다.
 
-- `product_ontology.ttl`: 자체 OWL/RDFS 계층·관계·측정 구조·물리량 종류·단위·출처 기록.
-- `product_shapes.ttl`: 상속 필수값, 단일값, 제조사 개체/이름, 수치 타입·유한성·범위, 표준 단위, 물리량 종류, 모델/물리 제품 구분, 베어링 치수 비교.
+- `product_ontology.ttl` (원본): 자체 OWL/RDFS 계층·관계·측정 구조·물리량 종류·단위·출처 기록.
+- `product_shapes.ttl` (원본): 필드 정의·동의어·허용 단위, 필수값, 단일값, 제조사 개체/이름, 수치 타입·유한성·범위, 표준 단위, 물리량 종류, 모델/물리 제품 구분, 베어링 치수 비교, 분류 규칙.
 - `example_motor.ttl`, `example_bearing.ttl`: 원문 근거·PDF/Excel 위치를 포함한 fixture의 RDF 변환.
 
 null과 충돌 값은 숫자값으로 내보내지 않는다. 필수 충돌은 SHACL 누락 오류가 되며 후보값·출처는 별도 evidence 노드와 원래 속성 JSON에 남는다. 클래스 밖 속성도 evidence 기록에서 제거하지 않는다.
@@ -143,10 +148,10 @@ null과 충돌 값은 숫자값으로 내보내지 않는다. 필수 충돌은 S
 ```powershell
 uv sync --locked
 uv run python scripts/build_product_ontology.py
-uv run pytest tests/test_ontology_internalization.py tests/test_product_semantic_model.py tests/test_rdf_product_ontology.py tests/test_real_document_graph.py -q
+uv run pytest tests/test_ontology_source.py tests/test_ontology_internalization.py tests/test_product_semantic_model.py tests/test_rdf_product_ontology.py tests/test_real_document_graph.py -q
 ```
 
-빌드 스크립트는 로컬 YAML·JSON만 읽는다. 모델 정의와 SHACL을 만들고 모터·베어링 fixture의 준수 여부를 검증한 뒤 사례 TTL을 기록한다. 외부 모델 호출이나 DB 등록은 하지 않는다.
+빌드 스크립트는 로컬 TTL·JSON만 읽는다. 원본 TTL을 불러 모터·베어링 fixture의 SHACL 준수 여부를 검증한 뒤 사례 TTL을 기록한다. 외부 모델 호출이나 DB 등록은 하지 않는다.
 
 ```python
 from ontoproduct.services.ontology_service import OntologyService

@@ -10,14 +10,14 @@
 
 ## 출력 대응표
 
-현재 RDF 출력은 `{valid, issues, report}`이며 issue는 `{focus_node, path, message, constraint}`이다. 비교 위반의 path는 빈 문자열이고 constraint는 `SPARQLConstraintComponent`여서 규칙을 식별할 수 없다. 일반 위반의 message에는 실행마다 다른 blank node 식별자가 들어갈 수 있다.
+현재 RDF 출력은 `{valid, issues, report}`이며 issue는 `{focus_node, path, message, constraint}`이다. 비교 위반의 path는 left 속성의 predicate이고 constraint는 `op:LessThanConstraintComponent`이다. message에는 left 속성 이름이 없다. 일반 위반의 message에는 실행마다 다른 blank node 식별자가 들어갈 수 있다.
 
 | 원본 | 업무 field / code | 정책 |
 | --- | --- | --- |
 | 속성 predicate URI | `attributes.<key>` | semantic_model.properties의 namespace + predicate로 대응. mass는 weight에 대응한다. |
 | 필수값 MinCount | 대응 속성 / MISSING_REQUIRED | 기존 동일 code·field 오류가 있으면 기존 메시지와 충돌 근거를 유지한다. |
 | 생성 제품의 NodeConstraint | 대응 속성 / 기존 TYPE·UNIT·RANGE | 동일 필드의 하위 SHACL 제약과 기존 오류가 함께 설명하는 경우만 중복 제거한다. 하위 근거 없이 NodeConstraint만 남으면 독립 CLASS 오류로 보존한다. |
-| 빈 path SPARQL 비교 | left 속성 / RANGE | 모델 comparisons의 클래스·left·right·operator와 제품 값을 사용한다. less_than 위반은 `inner_diameter must be less than outer_diameter`로 안내한다. message 부분 문자열로 비교를 식별하지 않는다. |
+| `LessThanConstraintComponent` 비교 | left 속성 / RANGE | 모델 comparisons의 클래스·left·right·operator와 제품 값을 사용한다. less_than 위반은 `inner_diameter must be less than outer_diameter`로 안내한다. message 부분 문자열로 비교를 식별하지 않는다. |
 | 설명되지 않는 일반/비교 위반 | 대응 속성 또는 product_class / CLASS | SHACL 위반이라는 안정적인 안내로 차단한다. 기존 CLASS는 온톨로지 적합성 실패의 호환 코드로 재사용한다. |
 
 비교 후보는 제품 클래스 및 조상에 적용되는 정의에서 얻는다. 규칙 TYPE·UNIT·RANGE 오류가 있는 비교 피연산자로 추가 관계 오류를 추측하지 않는다.
@@ -28,7 +28,7 @@
 
 ## 재현 입력과 검증
 
-`tests/test_rdf_product_ontology.py::test_bearing_dimensions_have_actual_cross_property_constraint`가 12/32 통과, 32/12·12/12 실패를 이미 검증한다. 새 중복 테스트를 만들지 않는다. 기본 규칙은 세 조합 모두 통과하며 SHACL 비교 위반은 빈 path의 SPARQLConstraintComponent다.
+`tests/test_rdf_product_ontology.py::test_bearing_dimensions_have_actual_cross_property_constraint`가 12/32 통과, 32/12·12/12 실패를 이미 검증한다. 새 중복 테스트를 만들지 않는다. 기본 규칙은 세 조합 모두 통과하며 SHACL 비교 위반은 left predicate path의 `op:LessThanConstraintComponent`다.
 
 inputdata E008(20/20)·E009(30/20)는 실제 Parser 입력으로 같은 차이를 확인한다. E007의 음수 weight는 규칙 `attributes.weight/RANGE`와 SHACL `urn:ontoproduct:ontology:mass/NodeConstraintComponent`가 같은 범위 실패를 설명하므로 기존 RANGE 하나로 안내한다.
 

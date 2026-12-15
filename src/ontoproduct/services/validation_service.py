@@ -149,7 +149,8 @@ def validate_registration_product(product, mapping, ontology):
             if candidate in model.properties:
                 key = candidate
         field = f"attributes.{key}" if key else "product_class"
-        component = issue["constraint"].rsplit("#", 1)[-1]
+        # Local SHACL components such as op:LessThanConstraintComponent have no '#'.
+        component = issue["constraint"].rsplit("#", 1)[-1].removeprefix(model.namespace)
         code = {
             "MinInclusiveConstraintComponent": "RANGE",
             "MaxInclusiveConstraintComponent": "RANGE",
@@ -181,11 +182,7 @@ def validate_registration_product(product, mapping, ontology):
             continue
         if code != "CLASS" and code in existing:
             continue
-        if (
-            component == "SPARQLConstraintComponent"
-            and not issue["path"]
-            and comparisons
-        ):
+        if component == "LessThanConstraintComponent" and comparisons:
             extra.extend(comparisons)
             continue
         extra.append(

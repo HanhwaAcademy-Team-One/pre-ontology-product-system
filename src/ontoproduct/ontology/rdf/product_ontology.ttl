@@ -1,3 +1,9 @@
+# OntoProduct product ontology: the hand-maintained source of concepts.
+# Classes, relations, quantity meanings, units and provenance live here.
+# Registration fields, requiredness, aliases and classification rules live in product_shapes.ttl.
+# Every concept is local; external standards were design references only and their
+# URIs stay in docs/THIRD_PARTY_NOTICES.md and docs/team/03_EXTERNAL_CONCORDANCE.md.
+
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix op: <urn:ontoproduct:ontology:> .
 @prefix opqk: <urn:ontoproduct:ontology:quantitykind/> .
@@ -9,219 +15,253 @@
 
 op: a owl:Ontology ;
     rdfs:label "OntoProduct manufacturing product ontology" ;
-    dcterms:source opsrc:goodrelations-1.0,
-        opsrc:iof-202603,
-        opsrc:qudt-3.5.2 ;
-    owl:versionInfo "3.0.0" .
+    owl:versionInfo "3.0.0" ;
+    dcterms:source opsrc:goodrelations-1.0, opsrc:iof-202603, opsrc:qudt-3.5.2 .
 
-op:BLDCMotorItem a owl:Class ;
-    rdfs:label "BLDCMotor physical item" ;
-    rdfs:comment "Physical item of the BLDCMotor category; its model specification is represented separately." ;
-    rdfs:subClassOf op:MotorItem ;
-    op:applicationClass "BLDCMotor" .
+# ---------------------------------------------------------------------------
+# Design sources. The local name after opsrc: is the source id (<source>-<version>).
+# ---------------------------------------------------------------------------
 
-op:BearingItem a owl:Class ;
-    rdfs:label "Bearing physical item" ;
-    rdfs:comment "Physical item of the Bearing category; its model specification is represented separately." ;
-    rdfs:subClassOf op:MechanicalPartItem ;
-    op:applicationClass "Bearing" .
+op:SourceRecord a owl:Class ;
+    rdfs:label "Design source record" ;
+    rdfs:comment "Local record of an outside work used as a design reference." .
 
-op:ManufacturerOrganization a owl:Class ;
-    rdfs:label "Manufacturer organization" ;
-    dcterms:source opsrc:iof-202603 ;
-    rdfs:comment "A manufacturer separately known to be an organization; never inferred from a name string." ;
-    rdfs:subClassOf op:Manufacturer,
-        op:Organization .
+opsrc:iof-202603 a op:SourceRecord ;
+    dcterms:title "IOF Core ontology" ;
+    owl:versionInfo "202603" ;
+    dcterms:license "MIT" ;
+    dcterms:creator "IOF Core Working Group / Industrial Ontologies Foundry / Open Applications Group" ;
+    rdfs:comment "Design reference for physical artifacts and organizations. Definitions here are project-authored." .
 
-op:conversionMultiplier a owl:DatatypeProperty ;
-    rdfs:domain op:Unit ;
-    rdfs:range xsd:double .
+opsrc:goodrelations-1.0 a op:SourceRecord ;
+    dcterms:title "GoodRelations vocabulary" ;
+    owl:versionInfo "1.0, release 2011-10-01" ;
+    dcterms:license "CC-BY-3.0" ;
+    dcterms:creator "Martin Hepp" ;
+    rdfs:comment "Design reference for product models, business entities and model-item links. Definitions here are project-authored." .
 
-op:conversionTargetUnit a owl:ObjectProperty ;
-    rdfs:domain op:Unit ;
-    rdfs:range op:Unit .
+opsrc:qudt-3.5.2 a op:SourceRecord ;
+    dcterms:title "QUDT quantities, units and dimensions" ;
+    owl:versionInfo "3.5.2" ;
+    dcterms:license "CC-BY-4.0" ;
+    dcterms:creator "QUDT.org" ;
+    rdfs:comment "Design reference for quantity values, quantity kinds and units. Definitions and conversion multipliers here are project-authored." .
 
-op:hasMakeAndModel a owl:ObjectProperty ;
-    rdfs:label "Has make and model" ;
-    dcterms:source opsrc:goodrelations-1.0 ;
-    rdfs:comment "Connects an explicitly identified manufactured item to its catalog model." ;
-    rdfs:domain op:ManufacturedItem ;
-    rdfs:range op:ProductModel .
+# ---------------------------------------------------------------------------
+# Measurement structure: a product points to a QuantityValue node that holds
+# one numeric value, one unit and one quantity kind.
+# ---------------------------------------------------------------------------
 
-op:hasManufacturer a owl:ObjectProperty ;
-    rdfs:label "Has manufacturer" ;
-    dcterms:source opsrc:goodrelations-1.0 ;
-    rdfs:comment "Connects a product model to its scoped manufacturer entity." ;
-    rdfs:domain op:ProductModel ;
-    rdfs:range op:Manufacturer ;
-    op:applicationField "manufacturer" .
+op:QuantityValue a owl:Class ;
+    rdfs:label "Quantity value" ;
+    rdfs:comment "A value node holding exactly one numeric magnitude together with its unit and quantity kind." ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:hasQuantityKind a owl:ObjectProperty ;
-    rdfs:label "Has quantity kind" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Connects a quantity value to the kind of physical quantity it measures." ;
-    rdfs:domain op:QuantityValue ;
-    rdfs:range op:QuantityKind .
+op:QuantityKind a owl:Class ;
+    rdfs:label "Quantity kind" ;
+    rdfs:comment "A kind of measurable physical quantity, such as power or length, described by its SI base dimensions." ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:hasUnit a owl:ObjectProperty ;
-    rdfs:label "Has unit" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Connects a quantity value to the unit of its numeric magnitude." ;
-    rdfs:domain op:QuantityValue ;
-    rdfs:range op:Unit .
-
-op:measuresQuantityKind a owl:ObjectProperty ;
-    rdfs:domain op:Unit ;
-    rdfs:range op:QuantityKind .
+op:Unit a owl:Class ;
+    rdfs:label "Unit of measure" ;
+    rdfs:comment "A unit in which one quantity kind is expressed, with a conversion multiplier to the project canonical unit." ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
 op:numericValue a owl:DatatypeProperty ;
     rdfs:label "Numeric value" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
     rdfs:comment "The numeric magnitude of a quantity value, expressed in its stated unit." ;
-    rdfs:domain op:QuantityValue .
+    rdfs:domain op:QuantityValue ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:symbol a owl:DatatypeProperty ;
-    rdfs:domain op:Unit ;
-    rdfs:range xsd:string .
+op:hasUnit a owl:ObjectProperty ;
+    rdfs:label "Has unit" ;
+    rdfs:comment "Connects a quantity value to the unit of its numeric magnitude." ;
+    rdfs:domain op:QuantityValue ;
+    rdfs:range op:Unit ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-opunit:g a op:Unit ;
-    rdfs:label "gram" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e-03 ;
-    op:conversionTargetUnit opunit:kg ;
-    op:measuresQuantityKind opqk:mass ;
-    op:symbol "g" .
+op:hasQuantityKind a owl:ObjectProperty ;
+    rdfs:label "Has quantity kind" ;
+    rdfs:comment "Connects a quantity value to the kind of physical quantity it measures." ;
+    rdfs:domain op:QuantityValue ;
+    rdfs:range op:QuantityKind ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+# Unit metadata. UnitService converts values with conversionMultiplier.
+op:symbol a owl:DatatypeProperty ; rdfs:domain op:Unit ; rdfs:range xsd:string .
+op:measuresQuantityKind a owl:ObjectProperty ; rdfs:domain op:Unit ; rdfs:range op:QuantityKind .
+op:conversionTargetUnit a owl:ObjectProperty ; rdfs:domain op:Unit ; rdfs:range op:Unit .
+op:conversionMultiplier a owl:DatatypeProperty ; rdfs:domain op:Unit ; rdfs:range xsd:double .
+
+# Quantity kind dimensions: the exponent of each SI base dimension (omitted means 0).
+op:siMass a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siLength a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siTime a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siCurrent a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siTemperature a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siAmount a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+op:siLuminosity a owl:DatatypeProperty ; rdfs:domain op:QuantityKind ; rdfs:range xsd:integer .
+
+# ---------------------------------------------------------------------------
+# Quantity kinds. The local name after opqk: is the quantity key.
+# ---------------------------------------------------------------------------
+
+opqk:electric_potential a op:QuantityKind ;
+    rdfs:label "Electric potential difference" ;
+    rdfs:comment "Voltage between two points; used for rated voltage." ;
+    op:siMass 1 ; op:siLength 2 ; op:siTime -3 ; op:siCurrent -1 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+opqk:power a op:QuantityKind ;
+    rdfs:label "Power" ;
+    rdfs:comment "Rate of energy transfer. Input versus shaft output power is not distinguished without explicit evidence." ;
+    op:siMass 1 ; op:siLength 2 ; op:siTime -3 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+opqk:rotational_frequency a op:QuantityKind ;
+    rdfs:label "Rotational frequency" ;
+    rdfs:comment "Revolutions of a rotating shaft per unit time; kept in rpm and not converted to angular velocity in rad/s." ;
+    op:siTime -1 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+opqk:mass a op:QuantityKind ;
+    rdfs:label "Mass" ;
+    rdfs:comment "Amount of matter, in kilograms; not gravitational force." ;
+    op:siMass 1 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+opqk:length a op:QuantityKind ;
+    rdfs:label "Length" ;
+    rdfs:comment "A linear dimension such as a bearing diameter." ;
+    op:siLength 1 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+# ---------------------------------------------------------------------------
+# Units. A canonical unit converts to itself with multiplier 1.
+# ---------------------------------------------------------------------------
+
+opunit:V a op:Unit ;
+    rdfs:label "volt" ;
+    op:symbol "V" ;
+    op:measuresQuantityKind opqk:electric_potential ;
+    op:conversionTargetUnit opunit:V ;
+    op:conversionMultiplier 1.0e0 ;
+    dcterms:source opsrc:qudt-3.5.2 .
+
+opunit:W a op:Unit ;
+    rdfs:label "watt" ;
+    op:symbol "W" ;
+    op:measuresQuantityKind opqk:power ;
+    op:conversionTargetUnit opunit:W ;
+    op:conversionMultiplier 1.0e0 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
 opunit:kW a op:Unit ;
     rdfs:label "kilowatt" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+03 ;
-    op:conversionTargetUnit opunit:W ;
+    op:symbol "kW" ;
     op:measuresQuantityKind opqk:power ;
-    op:symbol "kW" .
+    op:conversionTargetUnit opunit:W ;
+    op:conversionMultiplier 1.0e3 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:BusinessEntity a owl:Class ;
-    rdfs:label "Business entity" ;
-    dcterms:source opsrc:goodrelations-1.0 ;
-    rdfs:comment "A party that makes, offers or supplies products or services. A name alone does not identify it globally." .
+opunit:rpm a op:Unit ;
+    rdfs:label "revolution per minute" ;
+    op:symbol "rpm" ;
+    op:measuresQuantityKind opqk:rotational_frequency ;
+    op:conversionTargetUnit opunit:rpm ;
+    op:conversionMultiplier 1.0e0 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:ElectricalPartItem a owl:Class ;
-    rdfs:label "ElectricalPart physical item" ;
-    rdfs:comment "Physical item of the ElectricalPart category; its model specification is represented separately." ;
-    rdfs:subClassOf op:CatalogProductItem ;
-    op:applicationClass "ElectricalPart" .
+opunit:kg a op:Unit ;
+    rdfs:label "kilogram" ;
+    op:symbol "kg" ;
+    op:measuresQuantityKind opqk:mass ;
+    op:conversionTargetUnit opunit:kg ;
+    op:conversionMultiplier 1.0e0 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:ElectricalPartModel a owl:Class ;
-    rdfs:label "Electrical part model" ;
-    rdfs:comment "Model of a component whose intended use involves electrical behavior." ;
-    rdfs:subClassOf op:CatalogProductModel ;
-    op:applicationClass "ElectricalPart" .
+opunit:g a op:Unit ;
+    rdfs:label "gram" ;
+    op:symbol "g" ;
+    op:measuresQuantityKind opqk:mass ;
+    op:conversionTargetUnit opunit:kg ;
+    op:conversionMultiplier 1.0e-3 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:MechanicalPartItem a owl:Class ;
-    rdfs:label "MechanicalPart physical item" ;
-    rdfs:comment "Physical item of the MechanicalPart category; its model specification is represented separately." ;
-    rdfs:subClassOf op:CatalogProductItem ;
-    op:applicationClass "MechanicalPart" .
+opunit:mm a op:Unit ;
+    rdfs:label "millimetre" ;
+    op:symbol "mm" ;
+    op:measuresQuantityKind opqk:length ;
+    op:conversionTargetUnit opunit:mm ;
+    op:conversionMultiplier 1.0e0 ;
+    dcterms:source opsrc:qudt-3.5.2 .
 
-op:MechanicalPartModel a owl:Class ;
-    rdfs:label "Mechanical part model" ;
-    rdfs:comment "Model of a component whose intended use primarily involves mechanical behavior." ;
-    rdfs:subClassOf op:CatalogProductModel ;
-    op:applicationClass "MechanicalPart" .
-
-op:MotorItem a owl:Class ;
-    rdfs:label "Motor physical item" ;
-    rdfs:comment "Physical item of the Motor category; its model specification is represented separately." ;
-    rdfs:subClassOf op:ElectricalPartItem ;
-    op:applicationClass "Motor" .
-
-op:MotorModel a owl:Class ;
-    rdfs:label "Motor model" ;
-    rdfs:comment "Model of an electrical component intended to convert electrical energy into mechanical motion." ;
-    rdfs:subClassOf op:ElectricalPartModel ;
-    op:applicationClass "Motor" .
-
-op:Organization a owl:Class ;
-    rdfs:label "Organization" ;
-    dcterms:source opsrc:iof-202603 ;
-    rdfs:comment "An entity separately known to be an organized group with a shared purpose; never inferred from a name string." .
+# ---------------------------------------------------------------------------
+# Entity classes: upper concepts for models, physical items and manufacturers.
+# ---------------------------------------------------------------------------
 
 op:PhysicalArtifact a owl:Class ;
     rdfs:label "Physical artifact" ;
-    dcterms:source opsrc:iof-202603 ;
-    rdfs:comment "A material object produced by intentional human activity. Upper concept for identified physical items." .
+    rdfs:comment "A material object produced by intentional human activity. Upper concept for identified physical items." ;
+    dcterms:source opsrc:iof-202603 .
 
-op:innerDiameter a owl:ObjectProperty ;
-    rdfs:label "Bearing inner diameter" ;
-    rdfs:comment "Nominal diameter of the bearing bore." ;
-    rdfs:domain op:BearingModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "inner_diameter" ;
-    op:canonicalUnit opunit:mm ;
-    op:quantityKind opqk:length .
+op:Organization a owl:Class ;
+    rdfs:label "Organization" ;
+    rdfs:comment "An entity separately known to be an organized group with a shared purpose; never inferred from a name string." ;
+    dcterms:source opsrc:iof-202603 .
 
-op:mass a owl:ObjectProperty ;
-    rdfs:label "Product mass" ;
-    rdfs:comment "The legacy weight field means mass in kg, not gravitational force or weight in newtons." ;
-    rdfs:domain op:BLDCMotorModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "weight" ;
-    op:canonicalUnit opunit:kg ;
-    op:quantityKind opqk:mass .
+op:BusinessEntity a owl:Class ;
+    rdfs:label "Business entity" ;
+    rdfs:comment "A party that makes, offers or supplies products or services. A name alone does not identify it globally." ;
+    dcterms:source opsrc:goodrelations-1.0 .
 
-op:outerDiameter a owl:ObjectProperty ;
-    rdfs:label "Bearing outer diameter" ;
-    rdfs:comment "Nominal outside diameter, required to exceed the inner diameter for this registration profile." ;
-    rdfs:domain op:BearingModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "outer_diameter" ;
-    op:canonicalUnit opunit:mm ;
-    op:quantityKind opqk:length .
+op:ProductModel a owl:Class ;
+    rdfs:label "Product model" ;
+    rdfs:comment "A catalog specification for a manufactured product model, not an individual physical item." ;
+    owl:disjointWith op:ManufacturedItem ;
+    dcterms:source opsrc:goodrelations-1.0 .
 
-op:ratedPower a owl:ObjectProperty ;
-    rdfs:label "Rated power" ;
-    rdfs:comment "Rated power specified in the source. Input versus shaft output power is not inferred without explicit evidence." ;
-    rdfs:domain op:BLDCMotorModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "rated_power" ;
-    op:canonicalUnit opunit:W ;
-    op:quantityKind opqk:power .
+op:ManufacturedItem a owl:Class ;
+    rdfs:label "Manufactured physical item" ;
+    rdfs:comment "An explicitly identified individual physical artifact; a catalog entry does not establish its existence." ;
+    rdfs:subClassOf op:PhysicalArtifact ;
+    dcterms:source opsrc:goodrelations-1.0, opsrc:iof-202603 .
 
-op:ratedSpeed a owl:ObjectProperty ;
-    rdfs:label "Rated shaft speed" ;
-    rdfs:comment "Manufacturer-specified shaft revolutions per time, modeled as rotational frequency and kept in rpm locally." ;
-    rdfs:domain op:BLDCMotorModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "rated_speed" ;
-    op:canonicalUnit opunit:rpm ;
-    op:quantityKind opqk:rotational_frequency .
+op:Manufacturer a owl:Class ;
+    rdfs:label "Manufacturer entity" ;
+    rdfs:comment "A business entity responsible for producing a model; a name alone does not identify it globally." ;
+    rdfs:subClassOf op:BusinessEntity ;
+    dcterms:source opsrc:goodrelations-1.0 .
 
-op:ratedVoltage a owl:ObjectProperty ;
-    rdfs:label "Rated voltage" ;
-    rdfs:comment "Manufacturer-specified operating voltage for the model, expressed as a quantity value." ;
-    rdfs:domain op:BLDCMotorModel ;
-    rdfs:range op:QuantityValue ;
-    op:applicationField "rated_voltage" ;
-    op:canonicalUnit opunit:V ;
-    op:quantityKind opqk:electric_potential .
+op:ManufacturerOrganization a owl:Class ;
+    rdfs:label "Manufacturer organization" ;
+    rdfs:comment "A manufacturer separately known to be an organization; never inferred from a name string." ;
+    rdfs:subClassOf op:Manufacturer, op:Organization ;
+    dcterms:source opsrc:iof-202603 .
 
-op:BearingModel a owl:Class ;
-    rdfs:label "Bearing model" ;
-    rdfs:comment "Model of a mechanical component supporting relative motion, registered with inner and outer diameters." ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:innerDiameter ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:outerDiameter ],
-        op:MechanicalPartModel ;
-    op:applicationClass "Bearing" .
+# ---------------------------------------------------------------------------
+# Relations between entities.
+# ---------------------------------------------------------------------------
 
-op:CatalogProductItem a owl:Class ;
-    rdfs:label "Product physical item" ;
-    rdfs:comment "Physical item of the Product category; its model specification is represented separately." ;
-    rdfs:subClassOf op:ManufacturedItem ;
-    op:applicationClass "Product" .
+op:hasManufacturer a owl:ObjectProperty ;
+    rdfs:label "Has manufacturer" ;
+    rdfs:comment "Connects a product model to its scoped manufacturer entity." ;
+    rdfs:domain op:ProductModel ;
+    rdfs:range op:Manufacturer ;
+    dcterms:source opsrc:goodrelations-1.0 .
+
+op:hasMakeAndModel a owl:ObjectProperty ;
+    rdfs:label "Has make and model" ;
+    rdfs:comment "Connects an explicitly identified manufactured item to its catalog model." ;
+    rdfs:domain op:ManufacturedItem ;
+    rdfs:range op:ProductModel ;
+    dcterms:source opsrc:goodrelations-1.0 .
+
+# ---------------------------------------------------------------------------
+# Product classes. Each application class (op:applicationClass) has a catalog
+# model class under ProductModel and a physical item class under ManufacturedItem.
+# The model class label and comment describe the application class.
+# ---------------------------------------------------------------------------
 
 op:CatalogProductModel a owl:Class ;
     rdfs:label "Manufactured product model" ;
@@ -229,150 +269,128 @@ op:CatalogProductModel a owl:Class ;
     rdfs:subClassOf op:ProductModel ;
     op:applicationClass "Product" .
 
-op:Manufacturer a owl:Class ;
-    rdfs:label "Manufacturer entity" ;
-    dcterms:source opsrc:goodrelations-1.0 ;
-    rdfs:comment "A business entity responsible for producing a model; a name alone does not identify it globally." ;
-    rdfs:subClassOf op:BusinessEntity .
+op:CatalogProductItem a owl:Class ;
+    rdfs:label "Product physical item" ;
+    rdfs:comment "Physical item of the Product category; its model specification is represented separately." ;
+    rdfs:subClassOf op:ManufacturedItem ;
+    op:applicationClass "Product" .
 
-opqk:electric_potential a op:QuantityKind ;
-    rdfs:label "Electric potential difference" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Voltage between two points; used for rated voltage." ;
-    op:siDimensions "{\"current\": -1, \"length\": 2, \"mass\": 1, \"time\": -3}" .
+op:ElectricalPartModel a owl:Class ;
+    rdfs:label "Electrical part model" ;
+    rdfs:comment "Model of a component whose intended use involves electrical behavior." ;
+    rdfs:subClassOf op:CatalogProductModel ;
+    op:applicationClass "ElectricalPart" .
 
-opqk:rotational_frequency a op:QuantityKind ;
-    rdfs:label "Rotational frequency" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Revolutions of a rotating shaft per unit time; kept in rpm and not converted to angular velocity in rad/s." ;
-    op:siDimensions "{\"time\": -1}" .
+op:ElectricalPartItem a owl:Class ;
+    rdfs:label "ElectricalPart physical item" ;
+    rdfs:comment "Physical item of the ElectricalPart category; its model specification is represented separately." ;
+    rdfs:subClassOf op:CatalogProductItem ;
+    op:applicationClass "ElectricalPart" .
 
-opunit:V a op:Unit ;
-    rdfs:label "volt" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+00 ;
-    op:conversionTargetUnit opunit:V ;
-    op:measuresQuantityKind opqk:electric_potential ;
-    op:symbol "V" .
+op:MotorModel a owl:Class ;
+    rdfs:label "Motor model" ;
+    rdfs:comment "Model of an electrical component intended to convert electrical energy into mechanical motion." ;
+    rdfs:subClassOf op:ElectricalPartModel ;
+    op:applicationClass "Motor" .
 
-opunit:rpm a op:Unit ;
-    rdfs:label "revolution per minute" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+00 ;
-    op:conversionTargetUnit opunit:rpm ;
-    op:measuresQuantityKind opqk:rotational_frequency ;
-    op:symbol "rpm" .
-
-op:ManufacturedItem a owl:Class ;
-    rdfs:label "Manufactured physical item" ;
-    dcterms:source opsrc:goodrelations-1.0,
-        opsrc:iof-202603 ;
-    rdfs:comment "An explicitly identified individual physical artifact; a catalog entry does not establish its existence." ;
-    rdfs:subClassOf op:PhysicalArtifact .
-
-op:ProductModel a owl:Class ;
-    rdfs:label "Product model" ;
-    dcterms:source opsrc:goodrelations-1.0 ;
-    rdfs:comment "A catalog specification for a manufactured product model, not an individual physical item." ;
-    owl:disjointWith op:ManufacturedItem .
-
-op:SourceRecord a owl:Class ;
-    rdfs:label "Design source record" ;
-    rdfs:comment "Local record of an outside work used as a design reference." .
-
-opqk:length a op:QuantityKind ;
-    rdfs:label "Length" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "A linear dimension such as a bearing diameter." ;
-    op:siDimensions "{\"length\": 1}" .
-
-opqk:mass a op:QuantityKind ;
-    rdfs:label "Mass" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Amount of matter, in kilograms; not gravitational force." ;
-    op:siDimensions "{\"mass\": 1}" .
-
-opqk:power a op:QuantityKind ;
-    rdfs:label "Power" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "Rate of energy transfer. Input versus shaft output power is not distinguished without explicit evidence." ;
-    op:siDimensions "{\"length\": 2, \"mass\": 1, \"time\": -3}" .
-
-opunit:W a op:Unit ;
-    rdfs:label "watt" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+00 ;
-    op:conversionTargetUnit opunit:W ;
-    op:measuresQuantityKind opqk:power ;
-    op:symbol "W" .
-
-opunit:kg a op:Unit ;
-    rdfs:label "kilogram" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+00 ;
-    op:conversionTargetUnit opunit:kg ;
-    op:measuresQuantityKind opqk:mass ;
-    op:symbol "kg" .
-
-opunit:mm a op:Unit ;
-    rdfs:label "millimetre" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    op:conversionMultiplier 1e+00 ;
-    op:conversionTargetUnit opunit:mm ;
-    op:measuresQuantityKind opqk:length ;
-    op:symbol "mm" .
+op:MotorItem a owl:Class ;
+    rdfs:label "Motor physical item" ;
+    rdfs:comment "Physical item of the Motor category; its model specification is represented separately." ;
+    rdfs:subClassOf op:ElectricalPartItem ;
+    op:applicationClass "Motor" .
 
 op:BLDCMotorModel a owl:Class ;
     rdfs:label "Brushless DC motor model" ;
     rdfs:comment "Model of a brushless electronically commutated DC motor. Numeric specifications alone do not prove brushless construction." ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:mass ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:ratedPower ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:ratedVoltage ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom op:QuantityValue ;
-            owl:onProperty op:ratedSpeed ],
-        op:MotorModel ;
+    rdfs:subClassOf op:MotorModel,
+        [ a owl:Restriction ; owl:onProperty op:ratedVoltage ; owl:allValuesFrom op:QuantityValue ],
+        [ a owl:Restriction ; owl:onProperty op:ratedPower ; owl:allValuesFrom op:QuantityValue ],
+        [ a owl:Restriction ; owl:onProperty op:ratedSpeed ; owl:allValuesFrom op:QuantityValue ],
+        [ a owl:Restriction ; owl:onProperty op:mass ; owl:allValuesFrom op:QuantityValue ] ;
     op:applicationClass "BLDCMotor" .
 
-opsrc:iof-202603 a op:SourceRecord ;
-    dcterms:creator "IOF Core Working Group / Industrial Ontologies Foundry / Open Applications Group" ;
-    dcterms:license "MIT" ;
-    dcterms:title "IOF Core ontology" ;
-    rdfs:comment "Design reference for physical artifacts and organizations. Definitions here are project-authored." ;
-    owl:versionInfo "202603" .
+op:BLDCMotorItem a owl:Class ;
+    rdfs:label "BLDCMotor physical item" ;
+    rdfs:comment "Physical item of the BLDCMotor category; its model specification is represented separately." ;
+    rdfs:subClassOf op:MotorItem ;
+    op:applicationClass "BLDCMotor" .
 
-op:QuantityKind a owl:Class ;
-    rdfs:label "Quantity kind" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "A kind of measurable physical quantity, such as power or length, described by its SI base dimensions." .
+op:MechanicalPartModel a owl:Class ;
+    rdfs:label "Mechanical part model" ;
+    rdfs:comment "Model of a component whose intended use primarily involves mechanical behavior." ;
+    rdfs:subClassOf op:CatalogProductModel ;
+    op:applicationClass "MechanicalPart" .
 
-opsrc:goodrelations-1.0 a op:SourceRecord ;
-    dcterms:creator "Martin Hepp" ;
-    dcterms:license "CC-BY-3.0" ;
-    dcterms:title "GoodRelations vocabulary" ;
-    rdfs:comment "Design reference for product models, business entities and model-item links. Definitions here are project-authored." ;
-    owl:versionInfo "1.0, release 2011-10-01" .
+op:MechanicalPartItem a owl:Class ;
+    rdfs:label "MechanicalPart physical item" ;
+    rdfs:comment "Physical item of the MechanicalPart category; its model specification is represented separately." ;
+    rdfs:subClassOf op:CatalogProductItem ;
+    op:applicationClass "MechanicalPart" .
 
-op:Unit a owl:Class ;
-    rdfs:label "Unit of measure" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "A unit in which one quantity kind is expressed, with a conversion multiplier to the project canonical unit." .
+op:BearingModel a owl:Class ;
+    rdfs:label "Bearing model" ;
+    rdfs:comment "Model of a mechanical component supporting relative motion, registered with inner and outer diameters." ;
+    rdfs:subClassOf op:MechanicalPartModel,
+        [ a owl:Restriction ; owl:onProperty op:innerDiameter ; owl:allValuesFrom op:QuantityValue ],
+        [ a owl:Restriction ; owl:onProperty op:outerDiameter ; owl:allValuesFrom op:QuantityValue ] ;
+    op:applicationClass "Bearing" .
 
-op:QuantityValue a owl:Class ;
-    rdfs:label "Quantity value" ;
-    dcterms:source opsrc:qudt-3.5.2 ;
-    rdfs:comment "A value node holding exactly one numeric magnitude together with its unit and quantity kind." .
+op:BearingItem a owl:Class ;
+    rdfs:label "Bearing physical item" ;
+    rdfs:comment "Physical item of the Bearing category; its model specification is represented separately." ;
+    rdfs:subClassOf op:MechanicalPartItem ;
+    op:applicationClass "Bearing" .
 
-opsrc:qudt-3.5.2 a op:SourceRecord ;
-    dcterms:creator "QUDT.org" ;
-    dcterms:license "CC-BY-4.0" ;
-    dcterms:title "QUDT quantities, units and dimensions" ;
-    rdfs:comment "Design reference for quantity values, quantity kinds and units. Definitions and conversion multipliers here are project-authored." ;
-    owl:versionInfo "3.5.2" .
+# ---------------------------------------------------------------------------
+# Quantity properties. op:quantityKind is what the value measures and
+# op:canonicalUnit is the unit it is stored in; product_shapes.ttl must check
+# the same unit and kind, and the loader rejects a mismatch at startup.
+# ---------------------------------------------------------------------------
 
+op:ratedVoltage a owl:ObjectProperty ;
+    rdfs:label "Rated voltage" ;
+    rdfs:comment "Manufacturer-specified operating voltage for the model, expressed as a quantity value." ;
+    rdfs:domain op:BLDCMotorModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:electric_potential ;
+    op:canonicalUnit opunit:V .
+
+op:ratedPower a owl:ObjectProperty ;
+    rdfs:label "Rated power" ;
+    rdfs:comment "Rated power specified in the source. Input versus shaft output power is not inferred without explicit evidence." ;
+    rdfs:domain op:BLDCMotorModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:power ;
+    op:canonicalUnit opunit:W .
+
+op:ratedSpeed a owl:ObjectProperty ;
+    rdfs:label "Rated shaft speed" ;
+    rdfs:comment "Manufacturer-specified shaft revolutions per time, modeled as rotational frequency and kept in rpm locally." ;
+    rdfs:domain op:BLDCMotorModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:rotational_frequency ;
+    op:canonicalUnit opunit:rpm .
+
+op:mass a owl:ObjectProperty ;
+    rdfs:label "Product mass" ;
+    rdfs:comment "The legacy weight field means mass in kg, not gravitational force or weight in newtons." ;
+    rdfs:domain op:BLDCMotorModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:mass ;
+    op:canonicalUnit opunit:kg .
+
+op:innerDiameter a owl:ObjectProperty ;
+    rdfs:label "Bearing inner diameter" ;
+    rdfs:comment "Nominal diameter of the bearing bore." ;
+    rdfs:domain op:BearingModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:length ;
+    op:canonicalUnit opunit:mm .
+
+op:outerDiameter a owl:ObjectProperty ;
+    rdfs:label "Bearing outer diameter" ;
+    rdfs:comment "Nominal outside diameter, required to exceed the inner diameter for this registration profile." ;
+    rdfs:domain op:BearingModel ;
+    rdfs:range op:QuantityValue ;
+    op:quantityKind opqk:length ;
+    op:canonicalUnit opunit:mm .

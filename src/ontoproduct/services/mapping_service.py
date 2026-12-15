@@ -1,25 +1,20 @@
-"""Validated local vocabulary and a single unit conversion implementation."""
+"""Validated local vocabulary and a single unit conversion implementation.
+
+Defaults come from the RDF source in ontology/rdf; `path` is that directory.
+"""
 
 from math import isclose, isfinite
 from pathlib import Path
 from typing import Literal
 
-import yaml
 from pydantic import Field, model_validator
 
 from ontoproduct.schemas.common import DomainModel
 from ontoproduct.schemas.ontology import PropertyDefinition
 from ontoproduct.schemas.product import ProductAttribute
+from ontoproduct.services.ontology_source import load_source
 
 DATA_DIR = Path(__file__).parents[1] / "ontology"
-
-
-def read_mapping(filename: str, path: str | Path | None = None):
-    return yaml.safe_load(
-        (Path(path) if path is not None else DATA_DIR / filename).read_text(
-            encoding="utf-8"
-        )
-    )
 
 
 def alias_key(value: str) -> str:
@@ -33,9 +28,7 @@ class AliasDefinition(DomainModel):
 class PropertyAliases:
     def __init__(self, path=None, *, definition=None):
         model = AliasDefinition.model_validate(
-            read_mapping("property_aliases.yaml", path)
-            if definition is None
-            else definition
+            load_source(path).aliases if definition is None else definition
         )
         self._lookup = {}
         for canonical, aliases in model.aliases.items():
@@ -105,9 +98,7 @@ class UnitCatalog(DomainModel):
 class UnitService:
     def __init__(self, path=None, *, definition=None):
         self.catalog = UnitCatalog.model_validate(
-            read_mapping("unit_mappings.yaml", path)
-            if definition is None
-            else definition
+            load_source(path).units if definition is None else definition
         )
 
     @staticmethod

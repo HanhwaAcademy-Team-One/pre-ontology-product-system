@@ -25,33 +25,33 @@ Turtle 파일에서는 `opqk:`, `opunit:`, `opsrc:` 접두사로 내부 하위 n
 
 | 이전 키 | 외부 URI | 내부 URI | 타입 | 의미(내부 정의) | 이관 위치 | 출처 |
 | --- | --- | --- | --- | --- | --- | --- |
-| physical_artifact | `https://spec.industrialontologies.org/ontology/construct/MaterialArtifact` | `op:PhysicalArtifact` | owl:Class (상위) | 물질로 이루어진 인공 물체. `op:ManufacturedItem`의 상위 | product_model.yaml `entity_classes` | `op:source/iof-202603` |
-| organization | `https://spec.industrialontologies.org/ontology/construct/Organization` | `op:Organization` | owl:Class (상위) | 조직으로 별도 확인된 개체. `op:ManufacturerOrganization`의 상위 | product_model.yaml `entity_classes` | `op:source/iof-202603` |
-| manufacturer_entity | `http://purl.org/goodrelations/v1#BusinessEntity` | `op:BusinessEntity` | owl:Class (상위) | 제품·서비스 제공에 관여하는 사업 주체. `op:Manufacturer`의 상위 | product_model.yaml `entity_classes` | `op:source/goodrelations-1.0` |
-| product_model | `http://purl.org/goodrelations/v1#ProductOrServiceModel` | `op:ProductModel` (흡수) | owl:Class | 카탈로그 사양으로서의 제품 모델. 개별 물리 제품이 아님 | product_model.yaml `entity_classes.ProductModel` | `op:source/goodrelations-1.0` |
-| individual_product | `http://purl.org/goodrelations/v1#Individual` | `op:ManufacturedItem` (흡수) | owl:Class | 명시적으로 식별된 개별 물리 제품 | product_model.yaml `entity_classes.ManufacturedItem` | `op:source/goodrelations-1.0` |
-| manufacturer | `http://purl.org/goodrelations/v1#hasManufacturer` | `op:hasManufacturer` | owl:ObjectProperty | 제품 모델 → 범위가 한정된 제조사 개체 | product_model.yaml `relations` | `op:source/goodrelations-1.0` |
-| make_and_model | `http://purl.org/goodrelations/v1#hasMakeAndModel` | `op:hasMakeAndModel` | owl:ObjectProperty | 식별된 개별 제품 → 그 제품 모델 | product_model.yaml `relations` | `op:source/goodrelations-1.0` |
+| physical_artifact | `https://spec.industrialontologies.org/ontology/construct/MaterialArtifact` | `op:PhysicalArtifact` | owl:Class (상위) | 물질로 이루어진 인공 물체. `op:ManufacturedItem`의 상위 | product_ontology.ttl 개체 클래스 | `op:source/iof-202603` |
+| organization | `https://spec.industrialontologies.org/ontology/construct/Organization` | `op:Organization` | owl:Class (상위) | 조직으로 별도 확인된 개체. `op:ManufacturerOrganization`의 상위 | product_ontology.ttl 개체 클래스 | `op:source/iof-202603` |
+| manufacturer_entity | `http://purl.org/goodrelations/v1#BusinessEntity` | `op:BusinessEntity` | owl:Class (상위) | 제품·서비스 제공에 관여하는 사업 주체. `op:Manufacturer`의 상위 | product_ontology.ttl 개체 클래스 | `op:source/goodrelations-1.0` |
+| product_model | `http://purl.org/goodrelations/v1#ProductOrServiceModel` | `op:ProductModel` (흡수) | owl:Class | 카탈로그 사양으로서의 제품 모델. 개별 물리 제품이 아님 | product_ontology.ttl 개체 클래스 | `op:source/goodrelations-1.0` |
+| individual_product | `http://purl.org/goodrelations/v1#Individual` | `op:ManufacturedItem` (흡수) | owl:Class | 명시적으로 식별된 개별 물리 제품 | product_ontology.ttl 개체 클래스 | `op:source/goodrelations-1.0` |
+| manufacturer | `http://purl.org/goodrelations/v1#hasManufacturer` | `op:hasManufacturer` | owl:ObjectProperty | 제품 모델 → 범위가 한정된 제조사 개체 | product_ontology.ttl 관계 | `op:source/goodrelations-1.0` |
+| make_and_model | `http://purl.org/goodrelations/v1#hasMakeAndModel` | `op:hasMakeAndModel` | owl:ObjectProperty | 식별된 개별 제품 → 그 제품 모델 | product_ontology.ttl 관계 | `op:source/goodrelations-1.0` |
 
 ### 물리량 표현 구조
 
 | 이전 키 | 외부 URI | 내부 URI | 타입 | 의미(내부 정의) | 이관 위치 | 출처 |
 | --- | --- | --- | --- | --- | --- | --- |
-| quantity_value | `http://qudt.org/schema/qudt/QuantityValue` | `op:QuantityValue` | owl:Class | 수치 하나와 단위·물리량 종류를 묶는 값 노드 | product_model.yaml `measurement` | `op:source/qudt-3.5.2` |
-| numeric_value | `http://qudt.org/schema/qudt/numericValue` | `op:numericValue` | owl:DatatypeProperty | 값 노드의 수치 크기 | product_model.yaml `measurement` | `op:source/qudt-3.5.2` |
-| quantity_unit | `http://qudt.org/schema/qudt/hasUnit` | `op:hasUnit` | owl:ObjectProperty | 값 노드 → 단위 | product_model.yaml `measurement` | `op:source/qudt-3.5.2` |
-| quantity_kind | `http://qudt.org/schema/qudt/hasQuantityKind` | `op:hasQuantityKind` | owl:ObjectProperty | 값 노드 → 물리량 종류 | product_model.yaml `measurement` | `op:source/qudt-3.5.2` |
-| (없음, 새로 정의) | — | `op:QuantityKind`, `op:Unit` | owl:Class | 물리량 종류·단위 개체의 클래스. 이전에는 외부 개체를 가리키기만 해서 로컬 클래스가 없었다 | product_model.yaml `measurement` | `op:source/qudt-3.5.2` |
+| quantity_value | `http://qudt.org/schema/qudt/QuantityValue` | `op:QuantityValue` | owl:Class | 수치 하나와 단위·물리량 종류를 묶는 값 노드 | product_ontology.ttl 측정 구조 | `op:source/qudt-3.5.2` |
+| numeric_value | `http://qudt.org/schema/qudt/numericValue` | `op:numericValue` | owl:DatatypeProperty | 값 노드의 수치 크기 | product_ontology.ttl 측정 구조 | `op:source/qudt-3.5.2` |
+| quantity_unit | `http://qudt.org/schema/qudt/hasUnit` | `op:hasUnit` | owl:ObjectProperty | 값 노드 → 단위 | product_ontology.ttl 측정 구조 | `op:source/qudt-3.5.2` |
+| quantity_kind | `http://qudt.org/schema/qudt/hasQuantityKind` | `op:hasQuantityKind` | owl:ObjectProperty | 값 노드 → 물리량 종류 | product_ontology.ttl 측정 구조 | `op:source/qudt-3.5.2` |
+| (없음, 새로 정의) | — | `op:QuantityKind`, `op:Unit` | owl:Class | 물리량 종류·단위 개체의 클래스. 이전에는 외부 개체를 가리키기만 해서 로컬 클래스가 없었다 | product_ontology.ttl 측정 구조 | `op:source/qudt-3.5.2` |
 
 ### 물리량 종류
 
 | 이전 키 | 외부 URI | 내부 URI | 내부 key | SI 차원 | 이관 위치 |
 | --- | --- | --- | --- | --- | --- |
-| voltage_quantity | `http://qudt.org/vocab/quantitykind/Voltage` | `op:quantitykind/electric_potential` | electric_potential | M·L²·T⁻³·I⁻¹ | unit_mappings.yaml `quantity_definitions` |
-| power_quantity | `http://qudt.org/vocab/quantitykind/Power` | `op:quantitykind/power` | power | M·L²·T⁻³ | unit_mappings.yaml |
-| speed_quantity | `http://qudt.org/vocab/quantitykind/RotationalFrequency` | `op:quantitykind/rotational_frequency` | rotational_frequency | T⁻¹ | unit_mappings.yaml |
-| mass_quantity | `http://qudt.org/vocab/quantitykind/Mass` | `op:quantitykind/mass` | mass | M | unit_mappings.yaml |
-| length_quantity | `http://qudt.org/vocab/quantitykind/Length` | `op:quantitykind/length` | length | L | unit_mappings.yaml |
+| voltage_quantity | `http://qudt.org/vocab/quantitykind/Voltage` | `op:quantitykind/electric_potential` | electric_potential | M·L²·T⁻³·I⁻¹ | product_ontology.ttl 물리량 종류 |
+| power_quantity | `http://qudt.org/vocab/quantitykind/Power` | `op:quantitykind/power` | power | M·L²·T⁻³ | product_ontology.ttl |
+| speed_quantity | `http://qudt.org/vocab/quantitykind/RotationalFrequency` | `op:quantitykind/rotational_frequency` | rotational_frequency | T⁻¹ | product_ontology.ttl |
+| mass_quantity | `http://qudt.org/vocab/quantitykind/Mass` | `op:quantitykind/mass` | mass | M | product_ontology.ttl |
+| length_quantity | `http://qudt.org/vocab/quantitykind/Length` | `op:quantitykind/length` | length | L | product_ontology.ttl |
 
 출처는 모두 `op:source/qudt-3.5.2`다. 차원 표기는 프로젝트가 작성한 SI 기본 차원 이름이다.
 
@@ -59,13 +59,13 @@ Turtle 파일에서는 `opqk:`, `opunit:`, `opsrc:` 접두사로 내부 하위 n
 
 | 이전 키 | 외부 URI | 내부 URI | 물리량 | 표준 단위로의 배율 | 이관 위치 |
 | --- | --- | --- | --- | --- | --- |
-| V | `http://qudt.org/vocab/unit/V` | `op:unit/V` | electric_potential | 1 (표준) | unit_mappings.yaml `units` |
-| W | `http://qudt.org/vocab/unit/W` | `op:unit/W` | power | 1 (표준) | unit_mappings.yaml |
-| kW | `http://qudt.org/vocab/unit/KiloW` | `op:unit/kW` | power | 1000 → W | unit_mappings.yaml |
-| kg | `http://qudt.org/vocab/unit/KiloGM` | `op:unit/kg` | mass | 1 (표준) | unit_mappings.yaml |
-| g | `http://qudt.org/vocab/unit/GM` | `op:unit/g` | mass | 0.001 → kg | unit_mappings.yaml |
-| mm | `http://qudt.org/vocab/unit/MilliM` | `op:unit/mm` | length | 1 (표준) | unit_mappings.yaml |
-| rpm | `http://qudt.org/vocab/unit/REV-PER-MIN` | `op:unit/rpm` | rotational_frequency | 1 (표준). rad/s로 바꾸지 않음 | unit_mappings.yaml |
+| V | `http://qudt.org/vocab/unit/V` | `op:unit/V` | electric_potential | 1 (표준) | product_ontology.ttl 단위 |
+| W | `http://qudt.org/vocab/unit/W` | `op:unit/W` | power | 1 (표준) | product_ontology.ttl |
+| kW | `http://qudt.org/vocab/unit/KiloW` | `op:unit/kW` | power | 1000 → W | product_ontology.ttl |
+| kg | `http://qudt.org/vocab/unit/KiloGM` | `op:unit/kg` | mass | 1 (표준) | product_ontology.ttl |
+| g | `http://qudt.org/vocab/unit/GM` | `op:unit/g` | mass | 0.001 → kg | product_ontology.ttl |
+| mm | `http://qudt.org/vocab/unit/MilliM` | `op:unit/mm` | length | 1 (표준) | product_ontology.ttl |
+| rpm | `http://qudt.org/vocab/unit/REV-PER-MIN` | `op:unit/rpm` | rotational_frequency | 1 (표준). rad/s로 바꾸지 않음 | product_ontology.ttl |
 
 출처는 모두 `op:source/qudt-3.5.2`다. 배율은 기존 내부 변환 계수이며 QUDT의 SI 배율을 복사한 것이 아니다.
 
@@ -81,7 +81,7 @@ Turtle 파일에서는 `opqk:`, `opunit:`, `opsrc:` 접두사로 내부 하위 n
 
 ## external_mappings.yaml 처리
 
-**제거했다.** 내용은 이 문서로 옮겼다. `external_mapping_service.py`와 OntologyAgent의 `external_mappings` 생성자 인자도 제거했다. 운영 패키지에 외부 업무 URI를 담은 파일을 남기지 않기 위해서다. 출처 메타데이터(제목·버전·라이선스·귀속)는 URL 없이 product_model.yaml의 `sources`에 남겼다.
+**제거했다.** 내용은 이 문서로 옮겼다. `external_mapping_service.py`와 OntologyAgent의 `external_mappings` 생성자 인자도 제거했다. 운영 패키지에 외부 업무 URI를 담은 파일을 남기지 않기 위해서다. 출처 메타데이터(제목·버전·라이선스·귀속)는 URL 없이 product_ontology.ttl의 `op:SourceRecord`에 남겼다.
 
 ## 외부 표준과 다시 연결하려면
 

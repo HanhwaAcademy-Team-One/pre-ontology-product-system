@@ -1,11 +1,12 @@
-"""Executable application model defined entirely by local project vocabulary."""
+"""Executable application model read from the local RDF ontology and SHACL profile."""
 
 import re
 
 from ontoproduct.schemas.ontology import OntologyDefinition
 from ontoproduct.schemas.semantic_ontology import ProductSemanticDefinition
 from ontoproduct.services.agent_errors import OntologyClassificationError
-from ontoproduct.services.mapping_service import UnitService, read_mapping
+from ontoproduct.services.mapping_service import UnitService
+from ontoproduct.services.ontology_source import load_source
 
 LOCAL_NAME = r"[A-Za-z][A-Za-z0-9_]*"
 CORE_ENTITIES = {
@@ -30,11 +31,15 @@ def _strings(value):
 
 class ProductOntology:
     def __init__(self, path=None, *, definition=None, units=None):
-        self.model = ProductSemanticDefinition.model_validate(
-            read_mapping("product_model.yaml", path)
-            if definition is None
-            else definition
-        )
+        # RDF graphs exist only for a model read from TTL; an injected definition has none.
+        self.ontology_graph = self.shapes_graph = None
+        if definition is None:
+            source = load_source(path)
+            definition = source.model
+            self.ontology_graph, self.shapes_graph = source.ontology, source.shapes
+            if units is None:
+                units = UnitService(definition=source.units)
+        self.model = ProductSemanticDefinition.model_validate(definition)
         self.units = units if units is not None else UnitService()
         self._validate()
 

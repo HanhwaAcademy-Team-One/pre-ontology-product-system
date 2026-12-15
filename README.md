@@ -198,7 +198,7 @@ flowchart TD
     L --> O
 ```
 
-정의와 구현은 [업무 온톨로지](src/ontoproduct/ontology/ontology.yaml), [의미 모델](src/ontoproduct/ontology/product_model.yaml), [등록 검증](src/ontoproduct/services/validation_service.py), [상세 매뉴얼](docs/team/03_PRODUCT_ONTOLOGY.md)에 있습니다. 의미 모델이 없는 사용자 정의 온톨로지는 Python 규칙 검증만 적용합니다.
+정의와 구현은 [개념 온톨로지](src/ontoproduct/ontology/rdf/product_ontology.ttl), [등록 프로필 SHACL](src/ontoproduct/ontology/rdf/product_shapes.ttl), [등록 검증](src/ontoproduct/services/validation_service.py), [상세 매뉴얼](docs/team/03_PRODUCT_ONTOLOGY.md)에 있습니다. 의미 모델이 없는 사용자 정의 온톨로지는 Python 규칙 검증만 적용합니다.
 
 ### 중복 조회
 
